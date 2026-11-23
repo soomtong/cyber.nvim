@@ -1,0 +1,4 @@
+repository https://github.com/soomtong/cyber
+path exts/tree-sitter
+commit ec453727980be1929b0bd415bd4e7962736a1890
+version 0.4.2

@@ -1,0 +1,57 @@
+*cyber.txt*    Neovim support for the Cyber language (soomtong/cyber)
+
+==============================================================================
+INTRODUCTION                                                      *cyber.nvim*
+
+Filetype, language server, tree-sitter highlighting and indent for Cyber 0.4.
+No setup call is needed. Requires Neovim 0.12 or later.
+
+==============================================================================
+OPTIONS                                                              *g:cyber*
+
+Set `vim.g.cyber` before the plugin loads. These are the defaults. >lua
+    vim.g.cyber = {
+      lsp = true,
+      highlight = true,
+      indent = true,
+      parser = { auto_install = true },
+    }
+<
+lsp                 Start `cyber-lsp` for Cyber buffers. Nothing is started
+                    when the executable is not in PATH.
+highlight           Start tree-sitter highlighting. The regex syntax file is
+                    used when the parser is not built.
+indent              Set 'indentexpr'.
+parser.auto_install Build the parser when the first Cyber buffer opens and the
+                    parser is missing or older than the grammar.
+
+                                                               *cyber.setup()*
+require('cyber').setup({opts})
+    Merges {opts} into |g:cyber|. Optional.
+
+==============================================================================
+LANGUAGE SERVER                                                    *cyber-lsp*
+
+The server is the |vim.lsp.config()| entry `cyber`, defined in `lsp/cyber.lua`
+of this plugin. Change it with: >lua
+    vim.lsp.config('cyber', { cmd = { '/path/to/cyber-lsp' } })
+<
+==============================================================================
+PARSER                                                          *cyber-parser*
+
+The grammar is in `grammar/` of this plugin. `parser.c` is generated on your
+machine with the `tree-sitter` CLI and compiled with a C compiler. The result
+is `stdpath('data')/cyber.nvim/cyber.so`.
+
+                                                         *:CyberInstallParser*
+:CyberInstallParser[!]
+    Build the parser if it is missing or older than the grammar. With [!]
+    build it again.
+
+==============================================================================
+HEALTH                                                          *cyber-health*
+
+`:checkhealth cyber` checks the server, the parser, the build tools and
+whether another `queries/cyber` directory hides the queries of this plugin.
+
+ vim:tw=78:ts=8:ft=help:norl:

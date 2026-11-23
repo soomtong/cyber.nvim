@@ -1,0 +1,20 @@
+version: '3'
+
+tasks:
+  test:
+    desc: Run the tests in a headless Neovim with its own data and cache directories.
+    env:
+      XDG_DATA_HOME: '{{.ROOT_DIR}}/tests/.run/data'
+      XDG_CACHE_HOME: '{{.ROOT_DIR}}/tests/.run/cache'
+      XDG_STATE_HOME: '{{.ROOT_DIR}}/tests/.run/state'
+      NVIM_APPNAME: cyber-nvim-test
+    cmds:
+      - rm -rf tests/.run
+      # run.lua quits by itself. `cquit` is reached only when it stops with an error.
+      - nvim --headless -u tests/init.lua -c "luafile tests/run.lua" -c "cquit 1"
+
+  sync:
+    desc: 'Copy the grammar and the queries from a cyber checkout. Usage: task sync -- ~/path/to/cyber'
+    cmds:
+      - scripts/sync-grammar.sh {{.CLI_ARGS}}
+      - task: test
