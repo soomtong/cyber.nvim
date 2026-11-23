@@ -101,8 +101,8 @@ The parser is written to `stdpath('data')/cyber.nvim/cyber.so`.
 
 ## Moving from the nvim-treesitter setup
 
-If you registered the grammar with nvim-treesitter as the Cyber repository describes,
-remove that setup. Its copy of the queries is found before the copy of this plugin and
+If you registered the grammar with nvim-treesitter, as the Cyber repository described
+before this plugin, remove that setup. Its copy of the queries is found before the copy of this plugin and
 may not match the parser.
 
 1. Run `:TSUninstall cyber`.
