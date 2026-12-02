@@ -4,7 +4,7 @@ local health = vim.health
 
 -- The oldest `cyber-lsp` that knows the syntax and the code actions this plugin describes.
 -- Raise it with a sync that brings syntax or server features of a newer release.
-M.min_lsp_version = '0.5.6'
+M.min_lsp_version = '0.5.7'
 
 ---@param cmd string[]
 ---@return string?
