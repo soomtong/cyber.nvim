@@ -1,10 +1,10 @@
 # cyber.nvim
 
-Neovim support for [Cyber](https://github.com/soomtong/cyber) 0.4 (the `soomtong/cyber` fork).
+Neovim support for [Cyber](https://github.com/soomtong/cyber) 0.5 (the `soomtong/cyber` fork).
 
 - Filetype `cyber` for `*.cy` and for scripts that start with `#!/usr/bin/env cyber`
 - `cyber-lsp` through the built in LSP client: diagnostics, completion, hover, definition,
-  references, rename, formatting, symbols, folding and semantic tokens
+  references, rename, formatting, symbols, folding, semantic tokens, inlay hints and code actions
 - Tree-sitter highlighting. The grammar is in this repository and the parser is built on
   your machine. nvim-treesitter is not needed.
 - Indent, `commentstring` and four space tabs as `cyber fmt` writes them
@@ -75,6 +75,22 @@ vim.api.nvim_create_autocmd('LspAttach', {
     end
   end,
 })
+```
+
+Code actions are the quick fixes of the server. Neovim maps `gra` to `vim.lsp.buf.code_action()`.
+With the cursor on the diagnostic:
+
+| Diagnostic | Code action |
+| --- | --- |
+| A `switch` on an enum, a choice or an error set misses cases | Adds a `case` for each after the last case, with `panic('TODO')` |
+| A misspelled member or error name (`Did you mean ...?`) | Writes the name |
+| An `else` of a `switch` on an error set takes some names (hint) | Turns `else` into `case .A, .B`, the names it takes |
+| A local or a `use` is never used | Prefixes the name with `_`, or removes the `use` |
+
+Hints are shown like other diagnostics. To hide the hints of every server, raise the severity:
+
+```lua
+vim.diagnostic.config({ severity = { min = vim.diagnostic.severity.INFO } })
 ```
 
 Folding with the ranges of the server:
