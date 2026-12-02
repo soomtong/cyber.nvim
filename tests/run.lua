@@ -223,13 +223,35 @@ test('broken parser file', function()
   eq('a new Neovim rebuilds and highlights', res.code, 0)
 end)
 
-test('health', function()
+-- Runs `:checkhealth cyber` with a `cyber-lsp` that prints `version`, returns the lines
+-- with an error or a warning.
+local function health_problems(version)
+  local bin = vim.fn.tempname()
+  vim.fn.mkdir(bin)
+  vim.fn.writefile({ '#!/bin/sh', ('echo "cyber-lsp %s" >&2'):format(version) }, bin .. '/cyber-lsp')
+  vim.fn.setfperm(bin .. '/cyber-lsp', 'rwxr-xr-x')
+  local path = vim.env.PATH
+  vim.env.PATH = bin .. ':' .. path
   vim.cmd 'checkhealth cyber'
+  vim.env.PATH = path
   local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
-  local bad = vim.tbl_filter(function(line)
+  vim.cmd.bwipeout()
+  return vim.tbl_filter(function(line)
     return line:find 'ERROR' or line:find 'WARNING'
   end, lines)
-  eq('checkhealth has no error or warning', bad, {})
+end
+
+test('health', function()
+  local health = require 'cyber.health'
+  eq('release version', health.parse_version 'cyber-lsp Cyber 0.5.6 build-152-05f6e8e', '0.5.6')
+  eq('dev version', health.parse_version 'cyber-lsp Cyber 0.5.6-DEV build-0-local', '0.5.6')
+  eq('no version', health.parse_version 'cyber-lsp', nil)
+
+  local min = health.min_lsp_version
+  eq('checkhealth has no error or warning', health_problems(('Cyber %s build-1-abc'):format(min)), {})
+  eq('a dev build of the oldest version is new enough', health_problems(('Cyber %s-DEV build-0-local'):format(min)), {})
+  local old = health_problems 'Cyber 0.4.0 build-1-abc'
+  check('an older cyber-lsp is a warning', #old == 1 and old[1]:find('older than ' .. min, 1, true), vim.inspect(old))
 end)
 
 print(failed == 0 and 'all checks passed' or (failed .. ' checks failed'))

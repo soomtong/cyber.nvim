@@ -2,6 +2,10 @@ local M = {}
 
 local health = vim.health
 
+-- The oldest `cyber-lsp` that knows the syntax and the code actions this plugin describes.
+-- Raise it with a sync that brings syntax or server features of a newer release.
+M.min_lsp_version = '0.5.6'
+
 ---@param cmd string[]
 ---@return string?
 local function output(cmd)
@@ -14,6 +18,18 @@ local function output(cmd)
     return nil
   end
   return vim.split(vim.trim(res.stdout .. res.stderr), '\n')[1]
+end
+
+--- `Cyber 0.5.6 build-152-05f6e8e` and `Cyber 0.5.6-DEV build-0-local` give `0.5.6`.
+--- A dev build carries the version of the last release, so `-DEV` is not older than it.
+---@param line string
+---@return string?
+function M.parse_version(line)
+  local major, minor, patch = line:match 'Cyber (%d+)%.(%d+)%.(%d+)'
+  if not major then
+    return nil
+  end
+  return ('%d.%d.%d'):format(major, minor, patch)
 end
 
 function M.check()
@@ -41,7 +57,16 @@ function M.check()
     if not exe then
       health.info '`cmd` is a function, not checked'
     elseif vim.fn.executable(exe) == 1 then
-      health.ok(exe .. ': ' .. (output { exe, '--version' } or 'found'))
+      local line = output { exe, '--version' }
+      local version = line and M.parse_version(line)
+      if version and vim.version.lt(version, M.min_lsp_version) then
+        health.warn(('%s: %s, older than %s'):format(exe, line, M.min_lsp_version), {
+          'Some syntax is reported as an error and some code actions are missing.',
+          'Install a newer release of https://github.com/soomtong/cyber or run `zig build lsp` there.',
+        })
+      else
+        health.ok(exe .. ': ' .. (line or 'found'))
+      end
     else
       health.warn(exe .. ' is not in PATH, the server is not started', {
         'Install a release of https://github.com/soomtong/cyber or run `zig build lsp` there.',
