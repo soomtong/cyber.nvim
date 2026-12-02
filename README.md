@@ -84,7 +84,7 @@ With the cursor on the diagnostic:
 | --- | --- |
 | A `switch` on an enum, a choice or an error set misses cases | Adds a `case` for each after the last case, with `panic('TODO')` |
 | A misspelled member or error name (`Did you mean ...?`) | Writes the name |
-| An `else` of a `switch` on an error set takes some names (hint) | Turns `else` into `case .A, .B`, the names it takes |
+| An `else` of a `switch` on an error set takes three names or fewer (hint) | Turns `else` into `case .A, .B`, the names it takes |
 | A local or a `use` is never used | Prefixes the name with `_`, or removes the `use` |
 
 Hints are shown like other diagnostics. To hide the hints of every server, raise the severity:
