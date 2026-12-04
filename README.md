@@ -111,7 +111,7 @@ vim.api.nvim_create_autocmd('FileType', {
 | --- | --- |
 | `:CyberInstallParser` | Builds the parser if it is missing or old. |
 | `:CyberInstallParser!` | Builds it again. |
-| `:checkhealth cyber` | Checks the server, the parser and the build tools. Warns when `cyber-lsp` is older than the release this plugin follows (0.5.7). |
+| `:checkhealth cyber` | Checks the server, the parser and the build tools. Warns when `cyber-lsp` is older than the release this plugin follows (0.5.8). |
 
 The parser is written to `stdpath('data')/cyber.nvim/cyber.so`.
 
