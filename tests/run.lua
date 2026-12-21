@@ -233,7 +233,13 @@ local function health_problems(version)
   local path = vim.env.PATH
   vim.env.PATH = bin .. ':' .. path
   vim.cmd 'checkhealth cyber'
+  -- Neovim 0.13 runs the checks asynchronously and sets the filetype when they are done.
+  -- PATH stays changed until then, as the check looks up `cyber-lsp` while it runs.
+  local done = vim.wait(30000, function()
+    return vim.bo.filetype == 'checkhealth'
+  end)
   vim.env.PATH = path
+  check('checkhealth finishes', done, 'timed out')
   local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
   vim.cmd.bwipeout()
   return vim.tbl_filter(function(line)
